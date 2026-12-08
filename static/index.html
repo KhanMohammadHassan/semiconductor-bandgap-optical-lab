@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semiconductor Light Absorption &amp; Band-Gap Simulator</title>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/vendor/three/three.module.js",
+      "three/addons/": "/vendor/three/addons/"
+    }
+  }
+  </script>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/portal.css">
+  <link rel="stylesheet" href="/lab-scene.css">
+</head>
+<body>
+  <!-- STAGES 1-3: GAME-LIKE ASCII PORTAL & LAB ENTRY EXPERIENCE -->
+  <div id="portalExperience" class="portal-experience">
+    <section id="asciiPortal" class="ascii-portal" aria-label="Laboratory Gateway Portal">
+      <div class="portal-topbar">
+        <div class="portal-facility-block">
+          <span class="portal-kicker">XIE // PHYSICS LABORATORY</span>
+          <h1 class="portal-title">SEMICONDUCTOR OPTICAL RESEARCH FACILITY</h1>
+        </div>
+        <div class="portal-topbar-actions">
+          <button
+            id="portalAudioToggle"
+            type="button"
+            class="audio-toggle-btn"
+            aria-pressed="true"
+            aria-label="Toggle laboratory sound effects"
+          >
+            <span class="audio-dot" aria-hidden="true"></span>
+            <span class="audio-label">AUDIO: ON</span>
+          </button>
+          <button id="skipToLabBtn" type="button" class="portal-skip-btn">
+            SKIP TO LAB
+          </button>
+        </div>
+      </div>
+
+      <div id="asciiGatewayStage" class="portal-gateway-stage">
+        <div
+          id="asciiGatewayFrame"
+          class="portal-gateway-frame"
+          role="button"
+          tabindex="0"
+          aria-label="Enter Semiconductor Optical Research Facility through Harbour Gateway Mumbai"
+        >
+          <span class="portal-corner tl" aria-hidden="true"></span>
+          <span class="portal-corner tr" aria-hidden="true"></span>
+          <span class="portal-corner bl" aria-hidden="true"></span>
+          <span class="portal-corner br" aria-hidden="true"></span>
+          <pre id="asciiPortalArt" class="portal-ascii-pre">Loading Harbour Gateway Mumbai...</pre>
+        </div>
+      </div>
+
+      <div class="portal-bottombar">
+        <span class="portal-instruction">SCROLL UP OR CLICK TO ENTER</span>
+        <div class="portal-controls-row">
+          <button id="enterLabBtn" type="button" class="portal-enter-btn">
+            ENTER LAB
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="labTransition" class="lab-transition is-hidden" aria-label="Optical Laboratory Power-On Interface">
+      <div class="airlock-audio-wrap">
+        <button
+          id="airlockAudioToggle"
+          type="button"
+          class="audio-toggle-btn"
+          aria-pressed="true"
+          aria-label="Toggle laboratory sound effects"
+        >
+          <span class="audio-dot" aria-hidden="true"></span>
+          <span class="audio-label">AUDIO: ON</span>
+        </button>
+      </div>
+      <div class="airlock-console">
+        <span class="portal-corner tl" aria-hidden="true"></span>
+        <span class="portal-corner tr" aria-hidden="true"></span>
+        <span class="portal-corner bl" aria-hidden="true"></span>
+        <span class="portal-corner br" aria-hidden="true"></span>
+
+        <div class="airlock-header">
+          <span class="airlock-kicker">XIE // OPTICAL RESEARCH FACILITY &middot; INSTRUMENT SP-01</span>
+          <h2 class="airlock-title">OPTICAL RESEARCH LABORATORY</h2>
+        </div>
+
+        <div id="lightSourceStatus" class="light-source-pill" role="status" aria-live="polite">
+          <span class="light-source-dot" aria-hidden="true"></span>
+          <span id="lightSourceText">LIGHT SOURCE: OFF</span>
+        </div>
+
+        <button
+          id="powerSwitchBtn"
+          type="button"
+          class="power-panel-btn"
+          role="switch"
+          aria-checked="false"
+          aria-label="Power on Light Source LS-01"
+        >
+          <div id="powerSwitchMount" class="power-panel-mount" aria-hidden="true"></div>
+          <div id="powerSwitchCssFallback" class="power-panel-fallback is-hidden" aria-hidden="true">
+            <span class="css-plate-bolt tl"></span>
+            <span class="css-plate-bolt tr"></span>
+            <span class="css-plate-bolt bl"></span>
+            <span class="css-plate-bolt br"></span>
+            <div class="css-plate-banner">
+              <strong>LIGHT SOURCE // LS-01</strong>
+              <span>24V BROADBAND TUNGSTEN RELAY</span>
+            </div>
+            <div class="css-plate-controls">
+              <div class="css-toggle-unit">
+                <span>ON</span>
+                <div class="css-toggle-collar"><div class="css-toggle-bat"></div></div>
+                <span>OFF</span>
+              </div>
+              <div class="css-pilot-dome"></div>
+            </div>
+          </div>
+          <div class="power-panel-footer">
+            <span class="power-switch-label">POWER ON LIGHT SOURCE</span>
+            <span class="power-switch-ascii" id="powerSwitchAscii">[ OFF | === ]</span>
+          </div>
+        </button>
+
+        <p class="airlock-hint">
+          Toggle Light Source LS-01 upward to warm the filament and initialize the bench.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- STAGE 4: PHYSICAL 3D OPTICAL LABORATORY WORKBENCH (WITH 2D FALLBACK) -->
+  <div id="opticalWorkbench" class="app-shell workbench-shell mode-3d is-hidden">
+    <header class="instrument-header">
+      <div class="header-identity">
+        <span class="instrument-tag">OPTICAL LAB</span>
+        <div class="header-titles">
+          <h1>Band-Gap Optical Workbench</h1>
+          <p class="subtitle">Xavier Institute of Engineering &middot; Semiconductor Absorption</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div id="cameraPresetGroup" class="camera-preset-group" role="group" aria-label="3D Camera View Presets">
+          <button type="button" class="camera-preset-btn active" data-camera="bench">BENCH VIEW</button>
+          <button type="button" class="camera-preset-btn" data-camera="specimen">SPECIMEN VIEW</button>
+          <button type="button" class="camera-preset-btn" data-camera="optical">OPTICAL PATH VIEW</button>
+          <button type="button" class="camera-preset-btn" data-camera="free">FREE VIEW</button>
+          <button type="button" class="camera-preset-btn" data-camera="student">STUDENT POV</button>
+          <button type="button" class="camera-preset-btn" data-camera="sheet">SHEET VIEW</button>
+        </div>
+        <button id="returnToPortalBtn" type="button" class="portal-return-btn" title="Return to Gateway Portal">
+          &larr; PORTAL
+        </button>
+        <button
+          id="workbenchAudioToggle"
+          type="button"
+          class="audio-toggle-btn audio-toggle-workbench"
+          aria-pressed="true"
+          aria-label="Toggle laboratory sound effects"
+        >
+          <span class="audio-dot" aria-hidden="true"></span>
+          <span class="audio-label">AUDIO: ON</span>
+        </button>
+        <button
+          id="presentModeBtn"
+          type="button"
+          class="drawer-toggle-btn lab-present-header-btn"
+          aria-pressed="false"
+          aria-controls="labGuideConsole"
+        >
+          <span>PRESENT</span>
+        </button>
+        <button
+          id="labGuideToggleBtn"
+          type="button"
+          class="drawer-toggle-btn lab-guide-header-btn"
+          aria-expanded="false"
+          aria-controls="labGuideConsole"
+        >
+          <span>Lab Guide</span>
+        </button>
+        <button
+          id="modelSourcesToggle"
+          type="button"
+          class="drawer-toggle-btn"
+          aria-expanded="false"
+          aria-controls="modelSourcesDrawer"
+        >
+          <span>Details &amp; Sources</span>
+          <span class="drawer-chevron" aria-hidden="true">&#9662;</span>
+        </button>
+
+        <span id="connectionBadge" class="status-badge status-loading" role="status" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="connectionText">CONNECTING</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Collapsible Model & Sources Drawer -->
+    <section
+      id="modelSourcesDrawer"
+      class="model-drawer hidden"
+      aria-label="Details and Sources"
+    >
+      <div class="drawer-inner">
+        <div class="drawer-head">
+          <div>
+            <span class="panel-kicker">FULL PRECISION CALCULATIONS &amp; SCIENTIFIC NOTES</span>
+            <h2>Details &amp; Sources</h2>
+          </div>
+          <button id="drawerCloseBtn" type="button" class="drawer-close-btn" aria-label="Close Details and Sources">
+            Close
+          </button>
+        </div>
+
+        <div class="drawer-grid">
+          <div class="drawer-card">
+            <h3>Active Material &amp; Full-Precision Readout</h3>
+            <dl class="drawer-dl">
+              <div><dt>Selection / Specimen ID</dt><dd id="drawerMaterial">--</dd></div>
+              <div><dt>Category / Structure</dt><dd id="drawerStructure">--</dd></div>
+              <div><dt>Band Gap (E<sub>g</sub>) / Cutoff (&lambda;<sub>c</sub>)</dt><dd id="drawerFullCut" class="mono">--</dd></div>
+              <div><dt>Photon Energy (E<sub>ph</sub>) / Margin</dt><dd id="drawerMargin" class="mono">--</dd></div>
+              <div><dt>Visible Eligibility</dt><dd id="drawerVisible">--</dd></div>
+              <div><dt>Spectral Region</dt><dd id="drawerRegion">--</dd></div>
+              <div>
+                <dt>Candidate match within the preset reference database</dt>
+                <dd id="drawerMatch">--</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="drawer-card">
+            <h3>Model Scope &amp; Scientific Limitations</h3>
+            <p id="drawerMaterialNotes" class="drawer-text">--</p>
+            <p id="drawerModelScope" class="drawer-text">
+              Simplified Band-Gap Absorption-Eligibility Model: evaluates E<sub>ph</sub> = hc/&lambda; against E<sub>g</sub>. Does not compute absorption coefficients, Beer&ndash;Lambert attenuation, surface reflectance, or measured transmission intensity.
+            </p>
+            <p class="drawer-text">
+              Indirect-gap materials (GaP, Si, Ge) require phonon assistance to conserve crystal momentum; phonon dynamics are not simulated in this idealized threshold model.
+            </p>
+          </div>
+
+          <div class="drawer-card">
+            <h3>Reference Sources</h3>
+            <p id="drawerSourceRef" class="drawer-text">--</p>
+            <p id="drawerVerificationNote" class="drawer-text muted">--</p>
+            <ul id="drawerSourceUrls" class="drawer-url-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="errorBanner" class="error-banner hidden" role="alert">
+      <span id="errorTitle" class="error-title">ENGINE ERROR</span>
+      <span id="errorMessage" class="error-message"></span>
+      <button id="retryButton" type="button" class="retry-btn">Retry</button>
+    </div>
+
+    <div id="fallbackStatusBanner" class="fallback-status-banner hidden" role="status">
+      <span id="fallbackStatusText">2D Instrument Mode active — full scientific simulation remains operational.</span>
+    </div>
+
+    <main class="workbench-grid">
+      <!-- LEFT COLUMN: 3D OPTICAL BENCH BAY + INTEGRATED FRONT CONSOLE APRON -->
+      <div class="bench-column">
+        <div class="bench-viewport-slot">
+          <section id="benchViewportBezel" class="bench-viewport-bezel" aria-label="Interactive 3D Optical Bench">
+          <span class="bezel-bolt tl" aria-hidden="true"></span>
+          <span class="bezel-bolt tr" aria-hidden="true"></span>
+          <span class="bezel-bolt bl" aria-hidden="true"></span>
+          <span class="bezel-bolt br" aria-hidden="true"></span>
+
+          <div class="bench-viewport-inner">
+            <div class="viewport-overlay-top">
+              <span class="viewport-bay-tag">3D OPTICAL LAB</span>
+              <div class="viewport-top-right">
+                <span id="beamPathBadge" class="beam-path-badge">550 nm &middot; Beam reaches detector</span>
+                <button id="expandLabBtn" type="button" class="viewport-expand-btn" title="Expand 3D laboratory view">EXPAND LAB</button>
+              </div>
+            </div>
+            <div id="labSceneStage"></div>
+            <div id="sheetViewControls" class="sheet-view-controls hidden">
+              <button id="sheetInspectBtn" type="button" class="sheet-action-btn">VIEW HIGH-RES SHEET</button>
+              <button id="sheetBackBtn" type="button" class="sheet-action-btn primary">&larr; BACK TO LAB</button>
+            </div>
+            <div id="paintingViewControls" class="sheet-view-controls painting-view-controls hidden">
+              <span class="painting-caption-tag">FIFTH SOLVAY CONFERENCE &middot; BRUSSELS, 1927</span>
+              <button id="paintingBackBtn" type="button" class="sheet-action-btn primary">&larr; BACK TO LAB</button>
+            </div>
+            <div id="expandHudStrip" class="expand-hud-strip hidden" role="region" aria-label="Expanded Lab Navigation">
+              <span id="expandHudHint" class="expand-hud-hint">EXPANDED LAB &middot; WASD: Walk &middot; Drag or Lock Cursor: Look &middot; ESC: Exit</span>
+              <div class="expand-hud-actions">
+                <button id="lockMouseLookBtn" type="button" class="sheet-action-btn">LOCK MOUSE LOOK</button>
+                <button id="exitExpandLabBtn" type="button" class="sheet-action-btn primary">EXIT EXPANDED (ESC)</button>
+              </div>
+            </div>
+            <div class="viewport-overlay-bottom">
+              <span id="sceneHoverPrompt" class="scene-hover-prompt">Click any wafer in the rack, the geometry box, the XIE sheet, or explore the lab</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Unified Benchside Technician Intercom (M6B-1 Lab Guide + M6B-2 Guided Presentation) -->
+        <aside
+          id="labGuideConsole"
+          class="lab-guide-console hidden"
+          role="dialog"
+          aria-label="Benchside Lab Guide"
+        >
+          <span class="bezel-bolt tl" aria-hidden="true"></span>
+          <span class="bezel-bolt tr" aria-hidden="true"></span>
+          <span class="bezel-bolt bl" aria-hidden="true"></span>
+          <span class="bezel-bolt br" aria-hidden="true"></span>
+
+          <div class="lab-guide-head">
+            <div class="lab-guide-identity">
+              <pre id="labGuidePortrait" class="lab-guide-portrait" aria-hidden="true"> .-----. &#10; | o-o | &#10; |  -  | &#10; '-----' </pre>
+              <div class="lab-guide-head-copy">
+                <div class="lab-guide-kicker-row">
+                  <span id="labGuideLed" class="lab-guide-led" aria-hidden="true"></span>
+                  <span id="labGuideKicker" class="lab-guide-kicker">BENCHSIDE INTERCOM // LAB GUIDE</span>
+                </div>
+                <div class="lab-guide-title-row">
+                  <h2 id="labGuideTitle">Explain Current State</h2>
+                  <span id="labGuideBadge" class="lab-guide-badge">SIMULATION GUIDE</span>
+                </div>
+              </div>
+            </div>
+            <button
+              id="labGuideCloseBtn"
+              type="button"
+              class="lab-guide-close"
+              aria-label="Close Lab Guide"
+            >&times;</button>
+          </div>
+
+          <div id="labGuidePresentationBar" class="lab-guide-pres-bar hidden" aria-label="Guided Presentation Controls">
+            <div class="lab-guide-pres-row">
+              <div class="lab-guide-pres-meta">
+                <span id="labGuideStepCount" class="lab-guide-step-count mono">01 / 09</span>
+                <span id="labGuidePresStatus" class="lab-guide-pres-status">READY</span>
+              </div>
+              <div class="lab-guide-pres-actions">
+                <button id="presPrevBtn" type="button" class="lab-guide-pres-btn" title="Previous Step">PREV</button>
+                <button id="presNextBtn" type="button" class="lab-guide-pres-btn primary" title="Next Step">NEXT</button>
+                <button id="presPauseResumeBtn" type="button" class="lab-guide-pres-btn" title="Pause or Resume">PAUSE</button>
+                <button id="presAutoPlayBtn" type="button" class="lab-guide-pres-btn" aria-pressed="false" title="Toggle Auto-Play">AUTO: OFF</button>
+                <button id="presRestartBtn" type="button" class="lab-guide-pres-btn" title="Restart Presentation">RESTART</button>
+                <button id="presExitBtn" type="button" class="lab-guide-pres-btn danger" title="Exit Presentation">EXIT</button>
+              </div>
+            </div>
+            <div class="lab-guide-pres-progress" aria-hidden="true">
+              <div id="labGuidePresProgressFill" class="lab-guide-pres-progress-fill"></div>
+            </div>
+            <p id="labGuidePresNotice" class="lab-guide-pres-notice hidden"></p>
+          </div>
+
+          <div id="labGuideTopics" class="lab-guide-topics" role="group" aria-label="Lab Guide Topics"></div>
+
+          <div class="lab-guide-content" aria-live="polite">
+            <p id="labGuideBody" class="lab-guide-body">--</p>
+
+            <div class="lab-guide-formula-bar">
+              <button
+                id="labGuideFormulaToggle"
+                type="button"
+                class="lab-guide-formula-btn"
+                aria-expanded="false"
+                aria-controls="labGuideFormulaBox"
+              >SHOW FORMULA</button>
+            </div>
+
+            <div id="labGuideFormulaBox" class="lab-guide-formula-box hidden">
+              <div class="lab-guide-equations mono">
+                <span id="labGuideEq1">Eph = 1239.84 / wavelength (nm)</span>
+                <span id="labGuideEq2">Cutoff wavelength = 1239.84 / Eg</span>
+              </div>
+              <div id="labGuideFormulaDefs" class="lab-guide-defs"></div>
+              <p id="labGuideFormulaSub" class="lab-guide-sub mono">--</p>
+            </div>
+
+            <div id="labGuideCaveats" class="lab-guide-caveats hidden"></div>
+          </div>
+        </aside>
+        </div>
+
+        <!-- High-Resolution 2D Evaluation Sheet Modal Overlay -->
+        <div id="sheetModalOverlay" class="sheet-modal-overlay hidden" role="dialog" aria-modal="true" aria-label="XIE Project Evaluation Sheet">
+          <div class="sheet-modal-card">
+            <div class="sheet-modal-head">
+              <div>
+                <span class="panel-kicker">DESK PROP DOCUMENT // 3D EVALUATION CLIPBOARD</span>
+                <h3>XIE Physics for Engineers Lab &mdash; Project Evaluation Sheet</h3>
+              </div>
+              <button id="sheetModalCloseBtn" type="button" class="sheet-action-btn primary">&larr; BACK TO LAB</button>
+            </div>
+            <div class="sheet-modal-body">
+              <img src="/assets/xie_project_evaluation_sheet_a4.png" alt="XIE Project Evaluation Sheet showing Content 5/5, Presentation 3/3, Teamwork 2/2, Total 10/10" class="sheet-modal-img">
+            </div>
+          </div>
+        </div>
+
+        <!-- CONSOLE CONTROL APRON -->
+        <section class="panel controls-panel" aria-label="Optical Bench Controls and Inline HUD">
+          <span class="panel-reticle tl" aria-hidden="true"></span>
+          <span class="panel-reticle br" aria-hidden="true"></span>
+          <span class="bezel-bolt tl" aria-hidden="true"></span>
+          <span class="bezel-bolt tr" aria-hidden="true"></span>
+          <span class="bezel-bolt bl" aria-hidden="true"></span>
+          <span class="bezel-bolt br" aria-hidden="true"></span>
+
+          <div id="specimenInfoCard" class="specimen-info-card hidden" role="region" aria-label="Active specimen summary">
+            <div class="specimen-info-head">
+              <span id="specimenInfoCode" class="mono">SP-CDS-242</span>
+              <button id="specimenInfoClose" type="button" class="specimen-info-close" aria-label="Close specimen info">&times;</button>
+            </div>
+            <p id="specimenInfoBody" class="specimen-info-body">--</p>
+          </div>
+
+          <div class="apron-trays-row">
+            <div class="control-block">
+              <div class="shelf-group">
+                <div class="shelf-header-row">
+                  <span class="shelf-label">Materials</span>
+                  <div class="shelf-header-actions">
+                    <button
+                      id="specimenInfoBtn"
+                      type="button"
+                      class="specimen-info-btn"
+                      aria-expanded="false"
+                      aria-controls="specimenInfoCard"
+                      title="Active material details"
+                    >i</button>
+                    <span id="modePill" class="mode-pill">PRESET</span>
+                  </div>
+                </div>
+                <div id="semiconductorTray" class="wafer-shelf" role="group" aria-label="Semiconductors"></div>
+              </div>
+            </div>
+
+            <div class="control-block insulator-control-block">
+              <div class="shelf-group insulator-shelf-group">
+                <div class="shelf-label">Reference</div>
+                <div id="insulatorTray" class="insulator-shelf" role="group" aria-label="Glass Reference"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="apron-sliders-row">
+            <!-- Parameter Group 1: Material / Band Gap -->
+            <div class="control-block">
+              <div class="slider-row">
+                <div class="slider-header">
+                  <label for="bandGapSlider">Band Gap</label>
+                  <div class="numeric-input-wrap">
+                    <input
+                      id="bandGapInput"
+                      type="number"
+                      min="0.50"
+                      max="9.00"
+                      step="0.01"
+                      value="2.42"
+                      aria-label="Band gap in electronvolts"
+                    >
+                    <span class="unit">eV</span>
+                  </div>
+                </div>
+                <input
+                  id="bandGapSlider"
+                  class="precision-slider"
+                  type="range"
+                  min="0.50"
+                  max="9.00"
+                  step="0.01"
+                  value="2.42"
+                  aria-label="Band gap slider in electronvolts"
+                >
+              </div>
+            </div>
+
+            <!-- Parameter Group 2: Light Wavelength -->
+            <div class="control-block">
+              <div class="slider-row">
+                <div class="slider-header">
+                  <label for="wavelengthSlider">Light Wavelength</label>
+                  <div class="numeric-input-wrap">
+                    <input
+                      id="wavelengthInput"
+                      type="number"
+                      min="200"
+                      max="2000"
+                      step="0.01"
+                      value="550"
+                      aria-label="Incident light wavelength in nanometres"
+                    >
+                    <span class="unit">nm</span>
+                  </div>
+                </div>
+                <input
+                  id="wavelengthSlider"
+                  class="precision-slider vernier-slider"
+                  type="range"
+                  min="200"
+                  max="2000"
+                  step="1"
+                  value="550"
+                  aria-label="Incident wavelength slider in nanometres"
+                >
+                <div class="vernier-ticks" aria-hidden="true">
+                  <span class="tick-start">200</span>
+                  <span style="--tick-ratio: 0.1;">380</span>
+                  <span style="--tick-ratio: 0.19444;">550</span>
+                  <span style="--tick-ratio: 0.30556;">750</span>
+                  <span style="--tick-ratio: 0.5;">1100</span>
+                  <span style="--tick-ratio: 0.72222;">1500</span>
+                  <span class="tick-end">2000</span>
+                </div>
+                <div class="range-subrow">
+                  <span class="sub-kicker">REGION</span>
+                  <span id="spectralRegionLabel" class="mono">Visible (380&ndash;750 nm)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Consolidated Plain-Language Result & Rounded Key Values -->
+          <div class="hud-panel" aria-live="polite">
+            <div id="eligibilityBanner" class="hud-status state-neutral">
+              <span class="hud-status-dot" aria-hidden="true"></span>
+              <div class="hud-status-copy">
+                <span id="eligibilityHeadline" class="hud-status-text">AWAITING ENGINE</span>
+                <span id="eligibilityDetail" class="hud-status-sub"></span>
+              </div>
+              <button
+                id="whyHelperBtn"
+                type="button"
+                class="why-helper-btn"
+                aria-expanded="false"
+                aria-controls="labGuideConsole"
+                title="Open Lab Guide explanation of the current result"
+              >WHY?</button>
+            </div>
+            <div class="hud-metrics">
+              <div class="hud-metric">
+                <span class="hud-key">Band Gap</span>
+                <span id="hudEg" class="hud-val mono">--</span>
+              </div>
+              <div class="hud-metric">
+                <span class="hud-key">Cutoff</span>
+                <span id="hudCutoff" class="hud-val mono">--</span>
+              </div>
+              <div class="hud-metric">
+                <span class="hud-key">Photon Energy</span>
+                <span id="hudEph" class="hud-val mono">--</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: SIMPLIFIED BEGINNER-FRIENDLY ANALYZERS -->
+      <div class="analyzer-column">
+        <!-- UPPER INSTRUMENT: ENERGY BANDS -->
+        <section class="panel band-panel" aria-label="Energy Bands">
+          <span class="panel-reticle tl" aria-hidden="true"></span>
+          <span class="panel-reticle br" aria-hidden="true"></span>
+          <span class="bezel-bolt tl" aria-hidden="true"></span>
+          <span class="bezel-bolt tr" aria-hidden="true"></span>
+          <span class="bezel-bolt bl" aria-hidden="true"></span>
+          <span class="bezel-bolt br" aria-hidden="true"></span>
+
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h2>Energy Bands</h2>
+            </div>
+            <span id="bandTypeBadge" class="band-type-badge">--</span>
+          </div>
+
+          <div class="bezel-window">
+            <div class="canvas-stage band-stage">
+              <canvas id="bandCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="panel-footer-notes">
+            <span id="gapPhysicsNote" class="physics-note">
+              Simplified model: absorption is allowed when photon energy equals or exceeds band gap.
+            </span>
+          </div>
+        </section>
+
+        <!-- LOWER INSTRUMENT: LIGHT SPECTRUM -->
+        <section class="panel spectrum-panel" aria-label="Light Spectrum">
+          <span class="panel-reticle tl" aria-hidden="true"></span>
+          <span class="panel-reticle br" aria-hidden="true"></span>
+          <span class="bezel-bolt tl" aria-hidden="true"></span>
+          <span class="bezel-bolt tr" aria-hidden="true"></span>
+          <span class="bezel-bolt bl" aria-hidden="true"></span>
+          <span class="bezel-bolt br" aria-hidden="true"></span>
+
+          <div class="panel-header spectrum-header">
+            <div class="spectrum-title-tabs">
+              <h2>Light Spectrum</h2>
+              <div id="spectrumModeGroup" class="spectrum-mode-group" role="tablist" aria-label="Light Spectrum View Mode">
+                <button type="button" class="spectrum-mode-btn active" role="tab" aria-selected="true" data-spectrum-mode="bandgap">BAND-GAP MODEL</button>
+                <button type="button" class="spectrum-mode-btn" role="tab" aria-selected="false" data-spectrum-mode="published">PUBLISHED DATA</button>
+                <button type="button" class="spectrum-mode-btn" role="tab" aria-selected="false" data-spectrum-mode="atomic">ATOMIC vs SOLID</button>
+              </div>
+            </div>
+            <div id="spectrumLegend" class="spectrum-legend">
+              <span class="legend-item"><span class="swatch swatch-suppressed"></span>Absorption-eligible (&lambda; &le; &lambda;<sub>c</sub>)</span>
+              <span class="legend-item"><span class="swatch swatch-retained"></span>Below-gap / passes through (&lambda; &gt; &lambda;<sub>c</sub>)</span>
+              <span class="legend-item"><span class="swatch swatch-cutoff"></span>Cutoff</span>
+              <span class="legend-item"><span class="swatch swatch-selected"></span>Selected</span>
+            </div>
+          </div>
+
+          <!-- Compact One-Line Automatic Wavelength Scanner Strip -->
+          <div class="scanner-strip" role="region" aria-label="Automatic Wavelength Scanner">
+            <span class="scanner-tag mono">AUTO SCAN</span>
+            <div class="scanner-controls">
+              <button id="scanRunBtn" type="button" class="scan-btn primary">RUN SCAN</button>
+              <button id="scanPauseBtn" type="button" class="scan-btn" disabled>PAUSE</button>
+              <button id="scanResetBtn" type="button" class="scan-btn">RESET</button>
+            </div>
+            <div class="scanner-progress-wrap" aria-hidden="true">
+              <div id="scanProgressBar" class="scanner-progress-bar"></div>
+            </div>
+            <span id="scanStatusText" class="scanner-status mono">READY (200&ndash;2000 NM)</span>
+          </div>
+
+          <div class="bezel-window">
+            <div class="canvas-stage spectrum-stage">
+              <canvas
+                id="spectrumCanvas"
+                tabindex="0"
+                role="slider"
+                aria-label="Incident Spectrum wavelength selector (200 to 2000 nm). Click or drag along the upper incident bar, or use Left and Right arrow keys."
+                aria-valuemin="200"
+                aria-valuemax="2000"
+                aria-valuenow="550"
+              ></canvas>
+            </div>
+          </div>
+
+          <div class="spectrum-disclosures">
+            <span id="spectrumDisclosureText">Idealized threshold model. Absorption eligibility is not measured absorption intensity.</span>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

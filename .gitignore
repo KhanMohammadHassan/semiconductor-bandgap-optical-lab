@@ -1,0 +1,34 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# Node developer tooling (not needed at runtime)
+node_modules/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Environment & local secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Private backups, original personal sheets & historical dev screenshots
+local_private/
+screenshots/
+reference_assests/
+
+# Temporary logs & test scratch output
+*.log
+tmp/
+temp/

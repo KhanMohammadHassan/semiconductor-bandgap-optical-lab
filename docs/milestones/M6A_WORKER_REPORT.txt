@@ -1,0 +1,259 @@
+# MILESTONE 6A COMPLETION REPORT
+**Project:** Semiconductor Light Absorption & Band-Gap Simulator (XIE Optical Research Facility)  
+**Milestone:** M6A — Scientific Output Spectrum Redesign, Published Optical Reference Data, Atomic Contrast, `WHY?` Helper & Cross-Platform Docs  
+**Status:** **`M6A COMPLETE`**
+
+---
+
+## Executive Summary
+
+Milestone 6A transforms the **Light Spectrum** instrument into a multi-view scientific learning display while leaving the authoritative Python physics engine (`physics_engine.py`, `materials_db.py`, `server.py`) and controller/scanner core (`static/api.js`, `static/state.js`, `static/controller.js`, `static/scanner.js`) completely untouched. Students can switch smoothly inside the existing Light Spectrum panel between:
+1. **`BAND-GAP MODEL` (Default):** Idealized threshold eligibility driven by `physics_engine.py`, upgraded from a solid hatched block-out box to non-destructive translucent dimming.
+2. **`PUBLISHED DATA`:** Real, losslessly extracted extinction coefficients $k(\lambda)$ on a shared `10⁻⁸ – 10¹` logarithmic scale for 6 verified preset materials, with honest missing-data bounds, source-zero omission rules, and explicit scientific exclusion of `GaN`.
+3. **`ATOMIC vs SOLID`:** `380–750 nm` visible continuous spectrum showing curated dark solar Fraunhofer atomic absorption lines, shaded atmospheric telluric molecular bands, a visually distinct amber **He I D3 (`587.562 nm`)** solar chromospheric **emission** marker, and a bottom continuous solid-state comparison strip.
+
+All 37 automated Python unit & server tests and JS syntax checks pass (`0` failures, `0` skipped), live headless browser verification confirms `0` console errors, `0` page errors, `0` failed requests, and `0` external network requests across all 7 preset materials, custom band gaps, `?force2d=1` Canvas fallback, and responsive desktop/narrow viewports.
+
+---
+
+## 1. Scientific Data-Source Verification
+
+Published optical-constant curves ($k(\lambda)$) were **not** scraped from plots or secondary summaries. Every numerical point in [`static/data/reference_spectra.json`](static/data/reference_spectra.json) (`221,734` bytes) was extracted directly via lossless Python `Decimal` conversion ($\lambda_{\text{nm}} = \lambda_{\mu\text{m}} \times 1000$) from the official YAML source files in the `polyanskiy/refractiveindex.info-database` repository, preserving all original wavelengths, sample descriptions, exact zeros, and negative numerical artefacts verbatim without downsampling, sign-flipping, interpolation bridging, or extrapolation.
+
+---
+
+## 2. RefractiveIndex.INFO Database Version & Commit
+
+* **Repository:** `https://github.com/polyanskiy/refractiveindex.info-database`
+* **Verified Commit SHA:** `e6d15e364f70de1cad8a96a20f75689f2fba8b21`
+* **Commit Timestamp:** `2026-11-07T01:43:35Z`
+* **Licence:** CC0 1.0 Universal (Public Domain Dedication — `https://refractiveindex.info/about`)
+
+---
+
+## 3. Material Dataset Inventory
+
+| Preset ID | Material | Plotted in UI? | YAML Path (`polyanskiy/refractiveindex.info-database`) | Points | Valid Range (`nm`) | Exact `k = 0` | `k < 0` Entries | Min Positive `k` | Max Positive `k` |
+|---|---|---|---|---:|---|---:|---:|---:|---:|
+| `sio2` | Fused Silica ($\text{SiO}_2$) | Yes | `database/data/main/SiO2/nk/Franta.yml` | 3,704 | `24.797 – 125141.0` | 306 | 0 | `7.56e-322` | `2.815582` |
+| `si` | Silicon ($\text{Si}$) | Yes | `database/data/main/Si/nk/Franta-300K.yml` | 4,001 | `30.9963 – 309963.0` | 0 | 0 | `1.7854e-11` | `5.344498` |
+| `ge` | Germanium ($\text{Ge}$) | Yes | `database/data/main/Ge/nk/Nunley.yml` | 611 | `187.9 – 2480.0` | 7 | 0 | `2.065e-07` | `4.651` |
+| `gaas` | Gallium Arsenide ($\text{GaAs}$) | Yes | `database/data/main/GaAs/nk/Papatryfonos.yml` | 206 | `260.49 – 1878.68` | 34 | 0 | `6.1333e-06` | `3.7041` |
+| `gap` | Gallium Phosphide ($\text{GaP}$) | Yes | `database/data/main/GaP/nk/Aspnes.yml` | 46 | `206.6 – 826.6` | 8 | 0 | `0.002` | `4.17` |
+| `cds` | Cadmium Sulfide ($\text{CdS}$) | Yes | `database/data/main/CdS/nk/Treharne.yml` | 583 | `301.41754 – 1497.9382` | 30 | 192 | `1.23e-26` | `0.38666` |
+| `gan` | Gallium Nitride ($\text{GaN}$) | **Excluded (`available: false`)** | `database/data/main/GaN/nk/Kawashima.yml` (audited) | 0 stored (`500` in audited YAML) | `null` (`123.98–991.87` audited) | — | — | — | — |
+
+Custom band-gap inputs (`selectionType === "custom"` / `sim.mode === "custom"`) have **no** reference entry in `reference_spectra.json` (`test_all_seven_materials_present_and_custom_absent` asserts only the 7 presets exist).
+
+---
+
+## 4. Dataset Licences & Original References
+
+All compiled YAML files from `polyanskiy/refractiveindex.info-database` carry **CC0 1.0 Universal** metadata:
+
+1. **SiO2:** D. Franta, D. Nečas, I. Ohlídal, A. Giglia. *Optical characterization of SiO2 thin films using universal dispersion model over wide spectral range.* Proc. SPIE **9890**, 989014 (2016). DOI: `https://doi.org/10.1117/12.2227580` | `https://refractiveindex.info/?shelf=main&book=SiO2&page=Franta`
+2. **Si:** D. Franta, A. Dubroka, C. Wang, A. Giglia, J. Vohánka, P. Franta, I. Ohlídal. *Temperature-dependent dispersion model of float zone crystalline silicon.* Appl. Surf. Sci. **421**, 405–419 (2017). DOI: `https://doi.org/10.1016/j.apsusc.2017.02.021` | `https://refractiveindex.info/?shelf=main&book=Si&page=Franta-300K`
+3. **Ge:** T. N. Nunley, N. S. Fernando, N. Samarasingha, J. M. Moya, C. M. Nelson, A. A. Medina, S. Zollner. *Optical constants of germanium and thermally grown germanium dioxide from 0.5 to 6.6 eV via a multi-sample ellipsometry investigation.* J. Vac. Sci. Technol. B **34**, 061205 (2016). DOI: `https://doi.org/10.1116/1.4963075` | `https://refractiveindex.info/?shelf=main&book=Ge&page=Nunley`
+4. **GaAs:** K. Papatryfonos, T. Angelova, A. Brimont, B. Reid, S. Guldin, P. R. Smith, M. Tang, K. Li, A. J. Seeds, H. Liu, D. R. Selviah. *Refractive indices of MBE-grown Al_xGa_{1-x}As ternary alloys in the transparent wavelength region.* AIP Adv. **11**, 025327 (2021). DOI: `https://doi.org/10.1063/5.0039631` | `https://refractiveindex.info/?shelf=main&book=GaAs&page=Papatryfonos`
+5. **GaP:** D. E. Aspnes & A. A. Studna. *Dielectric functions and optical parameters of Si, Ge, GaP, GaAs, GaSb, InP, InAs, and InSb from 1.5 to 6.0 eV.* Phys. Rev. B **27**, 985–1009 (1983). DOI: `https://doi.org/10.1103/PhysRevB.27.985` | `https://refractiveindex.info/?shelf=main&book=GaP&page=Aspnes`
+6. **CdS:** R. E. Treharne, A. Seymour-Pierce, K. Durose, K. Hutchings, S. Roncallo, D. Lane. *Optical Design and Fabrication of Fully Sputtered CdTe/CdS Solar Cells.* J. Phys.: Conf. Ser. **286**, 012038 (2011). DOI: `https://doi.org/10.1088/1742-6596/286/1/012038` | `https://refractiveindex.info/?shelf=main&book=CdS&page=Treharne`
+7. **GaN (Excluded from Plot):** T. Kawashima, H. Yoshikawa, S. Adachi. *Optical properties of hexagonal GaN.* J. Appl. Phys. **82**, 3528–3535 (1997). DOI: `https://doi.org/10.1063/1.365671` | `https://refractiveindex.info/?shelf=main&book=GaN&page=Kawashima`
+
+Bundled runtime dependencies remain local and attributed: **Three.js `0.187.0`** ([MIT Licence](static/vendor/three/LICENSE)) and **`ascii-magic-art`** ([Licence](static/vendor/ascii-magic-art/LICENSE)).
+
+---
+
+## 5. Sample & Measurement Caveats
+
+All material datasets preserve sample/method caveats in both the compact Light Spectrum disclosure caption (`#spectrumDisclosureText`) and the expandable **Details & Sources** drawer (`static/app.js`):
+* **CdS (`Treharne.yml`):** RF-sputtered polycrystalline thin film on soda-lime glass (`301.4–1497.9 nm`, variable-angle spectroscopic ellipsometry multi-oscillator fit), **not** a bulk single-crystal wafer. Explicitly surfaced as `"Published reference: RF-sputtered CdS thin film (Treharne et al., 2011)."`
+* **GaP (`Aspnes.yml`):** Discrete 46-point room-temperature `<110>` undoped crystal ellipsometry dataset (`1.5–6.0 eV`, `206.6–826.6 nm`). Weak indirect-gap absorption drops below ellipsometric sensitivity (`k = 0` from `563.6` to `826.6 nm`), and points are shown with explicit node markers (`wls.length <= 80`).
+* **GaAs (`Papatryfonos.yml`):** MBE-grown $\text{Al}_x\text{Ga}_{1-x}\text{As}$ study at composition `x = 0`; valid only over `260.49–1878.68 nm` with 34 `k = 0` entries from `939.34–1878.68 nm`.
+* **Si (`Franta-300K.yml`):** Float-zone c-Si at `300 K`; indirect-gap phonon-assisted tail continues below the plotted `10⁻⁸` floor (`min_positive_k = 1.7854e-11`, disclosed cleanly on-canvas as `"k > 0 continues below 10⁻⁸ floor"`).
+* **Ge (`Nunley.yml`):** Crystalline Ge at `300 K` (`0.5–6.6 eV` multi-sample ellipsometry); shows both the steeper ~1550 nm direct edge and indirect tail down toward `1878.5 nm`, with 7 zeros in `2214–2480 nm`.
+* **SiO2 (`Franta.yml`):** Composite amorphous fused silica plate (`0.405 mm`) blending EUV, ellipsometry, spectrophotometry, and Lithosil Q2 data; 306 exact zeros occur in the transparent UV–visible window.
+
+---
+
+## 6. GaN Exclusion Reasoning
+
+An independent audit of `database/data/main/GaN/nk/Kawashima.yml` (`500` points, `123.98–991.87 nm`, Model Dielectric Function analytical fit on an epitaxial alpha-GaN film on `(0001)` sapphire, ordinary ray $E \perp c$) found **83 points** across the visible `400–750 nm` below-gap region reporting substantial nonzero extinction values (`0.0548 <= k <= 0.1070`), well below GaN's `3.44 eV` (`~360.4 nm`) direct band gap.
+
+Rather than plotting misleading sub-gap extinction as representative of bulk GaN absorption or fabricating a replacement dataset, `gan` is stored in `static/data/reference_spectra.json` with `"available": false`, empty arrays, and full audit metadata (`data_quality_notes`), causing `_drawPublishedData` to display an explicit boxed disclosure notice:
+> *"No suitable clean bulk reference dataset selected for GaN. The available reference is a model-fitted epitaxial film dataset with significant sub-gap values. To avoid presenting it as representative bulk absorption, this material is shown using the Band-Gap Model instead."*
+
+---
+
+## 7. Atomic Reference Provenance
+
+The curated atomic/atmospheric table in `reference_spectra.json` (`atomic_reference`, domain `380–750 nm`) uses standard air Fraunhofer wavelengths and Earth atmospheric telluric bands documented in the **Details & Sources** drawer and `README.md` (`Cambridge University Press` excerpt `9780521899352` & EURECA Solar Spectrum reference table; without bulk-scraping or redistributing NIST Standard Reference Data):
+* **Fraunhofer Solar Atomic / Ionic Lines (8 narrow black absorption lines):**
+  * `Ca II` **K** (`393.366 nm`), `Ca II` **H** (`396.847 nm`)
+  * `H beta` **F** (`486.134 nm`)
+  * `Mg I` **b2** (`517.27 nm`), `Mg I` **b1** (`518.362 nm`)
+  * `Na I` **D2** (`588.995 nm`), `Na I` **D1** (`589.592 nm`)
+  * `H alpha` **C** (`656.281 nm`)
+* **Earth Atmospheric Telluric Molecular Bands (3 shaded translucent bands inside `380–750 nm`):**
+  * `Earth atmospheric O2` **O2 gamma** (`626.0–632.0 nm`)
+  * `Earth atmospheric O2` **O2 B** (`686.0–695.0 nm`)
+  * `Earth atmospheric H2O` **H2O** (`715.0–735.0 nm`)
+  * *(Out-of-range telluric **O2 A-band** ~`759.37 nm` is intentionally excluded because it lies outside the `380–750 nm` visible reference range.)*
+
+---
+
+## 8. Helium D3 Emission Distinction
+
+Unlike the dark Fraunhofer photospheric absorption lines, **He I D3 (`587.562 nm`)** is represented with `"feature_type": "chromospheric_emission"` and provenance linking *Living Reviews in Solar Physics* (`https://link.springer.com/article/10.12942/lrsp-2014-1`).
+
+In `_drawAtomicContrast` ([`static/renderers.js`](static/renderers.js)), He I D3 is rendered as a distinct warm **amber dashed vertical line** topped with an amber diamond marker and bordered callout badge (`He I D3 (587.6 · emission)`) above the solar strip, cleanly offset from nearby `Na I` (`D2 588.995`, `D1 589.592 nm`) absorption lines labeled beneath the strip. Both `#spectrumLegend` (`He I D3 (emission)`) and `#spectrumDisclosureText` explain its 1868 solar eclipse chromospheric discovery origin.
+
+---
+
+## 9. Three-View Spectrum Architecture
+
+* **Markup (`static/index.html`):** Added compact segmented tab selector `#spectrumModeGroup` (`BAND-GAP MODEL`, `PUBLISHED DATA`, `ATOMIC vs SOLID`) in `.spectrum-header`, dynamic legend container `#spectrumLegend`, and dynamic caption `#spectrumDisclosureText`.
+* **State & Coordination (`static/app.js`):** Added non-invasive `spectrumViewMode` (`"bandgap"` default, `"published"`, `"atomic"`), local fetch loader `loadReferenceSpectra()` querying `/data/reference_spectra.json`, and `renderSpectrumModeChrome(sim)` updating tab ARIA states, dynamic swatches, and context-specific captions while forwarding `{ viewMode, referenceData }` into `spectrumRenderer.draw(...)`.
+* **Canvas Rendering (`static/renderers.js`):**
+  * `_drawBandGapModel`: Replaces the previous heavy diagonal-hatched deletion box with soft non-destructive optical attenuation (`rgba(8, 11, 16, 0.72)`) and a subtle transition gradient across $\lambda_c$, keeping the underlying spectrum physically legible.
+  * `_drawPublishedData`: Renders the shared `200–2000 nm` incident rainbow drag strip above a unified `10⁻⁸ – 10¹` logarithmic $k(\lambda)$ chart (`"Extinction coefficient k (dimensionless, logarithmic scale)"`), left-margin guide `"Higher k → stronger"`, vertical dashed `Model λc` reference line, discrete marker dots for sparse datasets (`GaP`), and bottom caption disclosure.
+  * `_drawAtomicContrast`: Renders the `380–750 nm` continuous solar rainbow strip (`this.barRect` interactive scrub over `380–750 nm`) contrasted directly above the `Solid (<Formula>)` continuous band-edge eligibility strip (`380–750 nm`), with explicit collision-avoided labels (`K,H (Ca II)`, `F (Hβ)`, `b₂,b₁ (Mg I)`, `D₂,D₁ (Na I)`, `C (Hα)`, `O2 γ`, `O2 B`, `H2O`, and `He I D3`).
+
+---
+
+## 10. Zero & Non-Positive $k$ Treatment
+
+Per scientific integrity rules, `static/data/reference_spectra.json` stores every source-reported `0` and negative value unchanged (`306` zeros in `SiO2`, `7` in `Ge`, `34` in `GaAs`, `8` in `GaP`, `30` zeros and `192` small negative float artefacts down to `~ -1e-17` in `CdS`). In `_drawPublishedData` ([`static/renderers.js`](static/renderers.js#L949-L1027)):
+1. Before plotting `Math.log10(k)`, points with `!Number.isFinite(k) || k <= 0` immediately call `finishStroke()` and clear `prevPt`, cleanly breaking the curve instead of substituting small epsilons or flipping signs.
+2. Values with `0 < k < 10^-8` terminate cleanly at the `10^-8` plot floor and trigger `"k > 0 continues below 10⁻⁸ floor"` (e.g., `Si`), whereas datasets with source zeros/negatives display `"k ≤ 0 entries omitted from log axis"`.
+3. The live crosshair readout badge inspects the nearest source sample and explicitly reports `λ = ... · k = 0 (source zero)` or `λ = ... · k < 0 (non-positive source)` when inspecting those wavelengths (verified directly on `SiO2` at `550 nm`).
+
+---
+
+## 11. Missing Data & Out-of-Range Treatment
+
+* **Missing Dataset Domains (`_drawMissingDataZone`):** For wavelength regions outside a dataset's `valid_wavelength_range_nm` (e.g., `< 260.49 nm` or `> 1878.68 nm` for `GaAs`, `> 826.6 nm` for `GaP`, `< 301.42 nm` and `> 1497.94 nm` for `CdS`), shaded hatched zones labeled `"No published data in this wavelength range"` (or `"No data"` when narrow) are drawn with **zero** extrapolation.
+* **Custom Band Gap:** Selecting a custom band gap (e.g., `2.34 eV`) displays a clean notice box in `PUBLISHED DATA`: `"Custom Band Gap (Eg = 2.34 eV) — No published curve available. Reference k(λ) curves exist only for verified preset materials; Band-Gap Model applies to custom Eg."`
+* **Atomic Out-of-Range Input:** When `selected_wavelength_nm` lies outside `380–750 nm` (tested at `1100 nm`), `_drawAtomicContrast` preserves the user's input untouched, omits the out-of-range crosshair on the `380–750 nm` bar, and displays a clear banner: `"Selected wavelength is outside the visible reference range."`
+
+---
+
+## 12. Crosshair Synchronization
+
+`BandDiagramRenderer`, `SpectrumRenderer` (`_drawBandGapModel`, `_drawPublishedData`, `_drawAtomicContrast`), the wavelength controls, the 3D Optical Lab beam/detector, and audio feedback remain synchronized to `store.getState().simulation.selected_wavelength_nm`:
+* Clicking or dragging along the top `Incident (Drag)` strip in `PUBLISHED DATA` maps pointer `x` over `200–2000 nm` (matching `BAND-GAP MODEL`).
+* Clicking or dragging along the `Solar / atomic` rainbow in `ATOMIC vs SOLID` sets `this.domain = [380, 750]`, smoothly scrubbing `380–750 nm` while leaving slider/numeric IR & UV inputs outside `380–750 nm` intact.
+* In `PUBLISHED DATA`, the vertical white crosshair draws over both the incident bar and log plot box, highlights the nearest valid point with a white dot when `10^-8 <= k <= 10^1`, and updates the collision-safe live value badge inside `plotTop` without overlapping `"Model λc = ..."`.
+
+---
+
+## 13. `WHY?` Helper Implementation
+
+* **UI & Controls (`static/index.html`, `static/style.css`, `static/lab-scene.css`):** Added the `WHY?` button (`#whyHelperBtn`) directly inside `#resultBanner` and the dismissible floating explanation card `#whyHelperCard` (`#whyHelperTitle`, `#whyHelperBody`, `#whyHelperCaveat`, `#whyHelperMeta`, `#whyHelperClose`), styled for both the 3D workbench viewport (`mode-3d`) and the 2D Canvas fallback (`mode-2d`).
+* **Logic (`renderWhyHelper`, [`static/app.js`](static/app.js#L390-L460)):** Explains the current result strictly from live backend fields (`selected_wavelength_nm`, `photon_energy_ev`, `band_gap_ev`, `cutoff_wavelength_nm`, `absorption_eligible`, `energy_difference_ev`, `selected_material`), toggling cleanly via click or `Escape` and mutually excluding `#specimenInfoCard`.
+* **Material-Specific Educational Caveats:**
+  * Indirect-gap materials (`GaP`, `Si`, `Ge`): renders an explicit amber caveat banner: *"This is an idealized energy-threshold model. Real indirect-gap transitions require phonon assistance, which is not simulated here."*
+  * Insulator reference (`SiO2`): clarifies its `9.00 eV` glass reference role (`cutoff 137.8 nm`).
+
+---
+
+## 14. GaAs Label Correction
+
+In `BandDiagramRenderer` ([`static/renderers.js`](static/renderers.js#L300-L321)), the `"e- excited"` badge beside the vertical electron excitation arrow could crowd the right-hand `"Eg = ... eV"` label on smaller-gap semiconductors like `GaAs` (`1.42 eV`). A 2D bounding-box check (`overlapsHoriz` & `overlapsVert` against `egBoxLeft`/`egBoxTop`/`egBoxBottom`) now detects horizontal/vertical collisions and automatically repositions `"e- excited"` cleanly below the `Eg` box or beside the upper arrow tip inside the Conduction Band, backed by a dark scrim pill.
+
+---
+
+## 15. Windows & macOS `README.md` Changes
+
+Updated [`README.md`](README.md) with:
+* Explicit confirmation that **Python 3.9+ standard library only** is required and **no Linux or WSL is needed** on Windows.
+* Side-by-side macOS/Linux (`python3 server.py`, `python3 -m unittest -v`, `--port` / `PORT=`) and Windows native (`py server.py`, `py -m unittest -v`, `--port` / `$env:PORT=`) instructions.
+* Documentation of `?nobloom=1`, `?force2d=1`, all three Light Spectrum modes (`BAND-GAP MODEL`, `PUBLISHED DATA`, `ATOMIC vs SOLID`), the `WHY?` helper + indirect-gap caveat, dataset DOIs, atomic/He D3 citations, and CC0/MIT licences.
+
+---
+
+## 16. Automated & Manual Test Results
+
+All checks were executed directly after final edits:
+
+### JavaScript Syntax Verification
+```text
+for f in static/*.js; do node --check "$f" || exit 1; done
+-> Exit code 0 (all static/*.js valid)
+```
+
+### Python Automated Test Suite (`python3 -m unittest -v`)
+```text
+Ran 37 tests in 0.556s
+
+OK
+```
+* [`test_physics.py`](test_physics.py): All 23 physics-engine & material-database tests passed.
+* [`test_reference_data.py`](test_reference_data.py): All 5 dataset validation tests passed (`test_all_seven_materials_present_and_custom_absent`, `test_top_level_provenance_and_shared_display`, `test_numeric_integrity_sorting_endpoints_and_zeros`, `test_gan_exclusion_audit_metadata`, `test_atomic_fraunhofer_telluric_and_he_d3`), verifying valid JSON, traceable commits/DOIs, strict ascending wavelengths, intact zeros & negatives, `0` extrapolation, exact endpoints, `GaN` exclusion metadata, atomic lines & `He I D3` emission classification.
+* [`test_server.py`](test_server.py): All 9 server API & local static route tests passed, including `GET /data/reference_spectra.json -> 200`.
+
+### Protected Files Check
+Verified via `ls -la` that `materials_db.py`, `physics_engine.py`, `server.py`, `static/api.js`, `static/controller.js`, `static/scanner.js`, and `static/state.js` were not modified during M6A.
+
+---
+
+## 17. Offline Verification
+
+Verified via headless Chromium across multiple sessions (`http://127.0.0.1:8000` and `http://127.0.0.1:8018`):
+* **External network requests:** `0` (`[]` across all page loads; all 50+ scripts, Three.js addons, textures, and `reference_spectra.json` loaded strictly from `127.0.0.1`).
+* **Console errors:** `0`.
+* **Page errors:** `0`.
+* **Failed asset/API requests:** `0` on `/?...` workbench sessions (with one harmless initial `404` probe when navigating directly to non-existent `/workbench` before loading `/`).
+* **Manual behavioral verification:** Tested all 7 presets (`GaN`, `CdS`, `GaP`, `GaAs`, `Si`, `Ge`, `SiO2`) in `PUBLISHED DATA`, `Custom Gap (2.34 eV)`, `GaN` unavailability box, `CdS` thin-film caveat, `Atomic vs Solid` at `550 nm`, `588 nm`, and `1100 nm` (no clamping), `WHY?` helper across `CdS @ 420 nm`, `CdS @ 550 nm`, `Si @ 550 nm` (indirect caveat), and `Details & Sources` drawer on `CdS`.
+
+---
+
+## 18. Responsive Measurements
+
+Measured in live Chromium with zero horizontal overflow at all targets:
+
+| Viewport | `html` (`w × h`) | `body` (`w × h`) | `.workbench-shell` (`w × h`) | Modes Verified | Result |
+|---|---|---|---|---|---|
+| `1280 × 720` | `1280 × 720` | `1280 × 720` | `1280 × 720` | All 3 tabs | `0` horizontal overflow, `0` vertical overflow |
+| `1366 × 768` | `1366 × 768` | `1366 × 768` | `1366 × 768` | All 3 tabs + `WHY?` + Drawer | `0` horizontal overflow, `0` vertical overflow |
+| `1920 × 1080` | `1920 × 1080` | `1920 × 1080` | `1840 × 1080` | `ATOMIC vs SOLID` (`588 nm`) | `0` horizontal overflow, `0` vertical overflow |
+| `1024 × 768` | `1024 × 768` | `1024 × 768` | `1009 × 776.875` | All 3 tabs | `0` horizontal overflow; stacked layout adds `~8.9px` vertical scroll |
+| `980 × 720` | `980 × 720` | `980 × 720` | `965 × 941.0625` | All 3 tabs | `0` horizontal overflow; stacked layout scrolls cleanly |
+| `?force2d=1` (`1280 × 720`) | `1280 × 720` | `1280 × 720` | `1280 × 720` | Canvas 2D fallback + `WHY?` + `ATOMIC vs SOLID` | WebGL disabled cleanly; all Canvas spectrum views & `WHY?` card fully functional |
+
+---
+
+## 19. Screenshots
+
+All 19 verified application screenshots were visually inspected and archived under [`screenshots/`](../../local_private/screenshots_archive/):
+
+| # | Section 16 / Verification Target | File |
+|---|---|---|
+| 1 | Band-Gap Model default view (`CdS @ 550 nm`) | [`m6a_01_bandgap_default_cds_550.png`](../../local_private/screenshots_archive/m6a_01_bandgap_default_cds_550.png) |
+| 2 | CdS absorption-eligible at `420 nm` | [`m6a_02_cds_420nm.png`](../../local_private/screenshots_archive/m6a_02_cds_420nm.png) |
+| 3 | `GaAs` Published Data view (`1366×768`) | [`m6a_04_published_gaas.png`](../../local_private/screenshots_archive/m6a_04_published_gaas.png) |
+| 4 | `Si` Published Data view (`10^-8` floor disclosure) | [`m6a_05_published_si.png`](../../local_private/screenshots_archive/m6a_05_published_si.png) |
+| 5 | `Ge` Published Data view | [`m6a_06_published_ge.png`](../../local_private/screenshots_archive/m6a_06_published_ge.png) |
+| 6 | `GaP` Published Data view (sparse markers + >826.6 nm no-data band) | [`m6a_07_published_gap.png`](../../local_private/screenshots_archive/m6a_07_published_gap.png) |
+| 7 | `CdS` RF-sputtered thin-film disclosure (`301.4–1497.9 nm`) | [`m6a_08_published_cds_thinfilm.png`](../../local_private/screenshots_archive/m6a_08_published_cds_thinfilm.png) |
+| 8 | `GaN` explicit data-unavailable state | [`m6a_09_published_gan_unavailable.png`](../../local_private/screenshots_archive/m6a_09_published_gan_unavailable.png) |
+| 9 | `SiO2` Fused Silica published reference (`k = 0` readout at `550 nm`) | [`m6a_10_published_sio2.png`](../../local_private/screenshots_archive/m6a_10_published_sio2.png) |
+| 10 | `Atomic vs. Solid` (`CdS @ 550 nm`, `1366×768`) | [`m6a_11_atomic_vs_solid.png`](../../local_private/screenshots_archive/m6a_11_atomic_vs_solid.png) |
+| 11 | `Atomic vs. Solid` (`588 nm`, `1920×1080`): Ca II, Hβ, Mg I, Na I, Hα, O2/H2O, amber `He I D3` emission | [`m6a_12_atomic_he_d3_1920x1080.png`](../../local_private/screenshots_archive/m6a_12_atomic_he_d3_1920x1080.png) |
+| 12 | `Atomic vs. Solid` outside visible range (`1100 nm`, un-clamped) | [`m6a_13_atomic_outside_range_1100nm.png`](../../local_private/screenshots_archive/m6a_13_atomic_outside_range_1100nm.png) |
+| 13 | `WHY?` helper — absorption allowed (`CdS @ 420 nm`) | [`m6a_14_why_eligible_cds_420.png`](../../local_private/screenshots_archive/m6a_14_why_eligible_cds_420.png) |
+| 14 | `WHY?` helper — below-gap transmission (`CdS @ 550 nm`) | [`m6a_15_why_below_cds_550.png`](../../local_private/screenshots_archive/m6a_15_why_below_cds_550.png) |
+| 15 | `WHY?` helper — indirect-gap phonon caveat (`Si @ 550 nm`) | [`m6a_16_why_indirect_si_550.png`](../../local_private/screenshots_archive/m6a_16_why_indirect_si_550.png) |
+| 16 | Custom band gap (`2.34 eV`) Published Data notice | [`m6a_17_published_custom_gap_234ev.png`](../../local_private/screenshots_archive/m6a_17_published_custom_gap_234ev.png) |
+| 17 | `?force2d=1` 2D Canvas fallback (`Atomic vs Solid` + `WHY?`) | [`m6a_18_force2d_mode.png`](../../local_private/screenshots_archive/m6a_18_force2d_mode.png) |
+| 18 | Responsive desktop `1280×720` (`PUBLISHED DATA`) | [`m6a_19_viewport_1280x720.png`](../../local_private/screenshots_archive/m6a_19_viewport_1280x720.png) |
+| 19 | `Details & Sources` full provenance drawer (`CdS`) | [`m6a_20_details_sources_drawer.png`](../../local_private/screenshots_archive/m6a_20_details_sources_drawer.png) |
+
+---
+
+## 20. Remaining Scientific or Technical Limitations
+
+1. **Idealized Threshold Engine Preserved:** In accordance with project constraints, `physics_engine.py` evaluates only the binary energetic condition $E_{\mathrm{ph}} \ge E_g$ ($E_{\mathrm{ph}} = 1239.84 / \lambda$); Beer–Lambert attenuation, sample thickness, reflectance, free-carrier absorption, temperature dependence, and phonon-assisted indirect transition rates are intentionally not modeled.
+2. **GaN & Custom Band Gaps:** Neither `GaN` (excluded because `Kawashima.yml` MDF fit exhibits significant sub-gap visible $k$) nor user-supplied custom $E_g$ values have plotted $k(\lambda)$ curves; users inspect them under `BAND-GAP MODEL`.
+3. **Sample Form Difference for CdS:** The bundled verified `CdS` curve measures an RF-sputtered thin film on soda-lime glass (`301.4–1497.9 nm`) rather than a bulk single-crystal wafer, though this is explicitly flagged in both the chart caption and drawer.
+4. **Visible-Only Atomic Contrast Axis:** `ATOMIC vs SOLID` renders `380–750 nm` (matching the visible solar Fraunhofer / telluric reference), so IR/UV wavelengths selected in the `200–2000 nm` workbench fall outside the strip and display an out-of-range notice rather than extending empirical solar data beyond verified bounds.
+5. **Narrow Viewport Stacking:** At desktop targets (`1280×720`, `1366×768`, `1920×1080`) the workbench has zero vertical overflow; below `1280px` (`1024×768` and `980×720`) horizontal overflow remains `0` while vertical scrolling is intentionally enabled for the stacked panel layout.

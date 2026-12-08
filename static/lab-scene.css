@@ -1,0 +1,1222 @@
+/* Milestone 5A Physical 3D Laboratory Layout & Recessed Hardware Bezels */
+
+/* Subtle brushed hardware corner socket bolt */
+.bezel-bolt {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #7e8b9d 0%, #37404e 60%, #161a21 100%);
+  border: 1px solid #101318;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 1px 2px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.bezel-bolt::after {
+  content: "";
+  position: absolute;
+  top: 2.5px;
+  left: 1px;
+  right: 1px;
+  height: 1px;
+  background: rgba(8, 10, 14, 0.85);
+  transform: rotate(-28deg);
+}
+
+.bezel-bolt.tl { top: 4px; left: 4px; }
+.bezel-bolt.tr { top: 4px; right: 4px; }
+.bezel-bolt.bl { bottom: 4px; left: 4px; }
+.bezel-bolt.br { bottom: 4px; right: 4px; }
+
+/* WebGL fallback bar (shown only in mode-2d) */
+.fallback-status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 10px;
+  border-radius: 2px;
+  border: 1px solid #485466;
+  background: #141922;
+  color: #cfd8e4;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.workbench-shell.mode-3d .fallback-status-banner {
+  display: none !important;
+}
+
+/* Mode 2D preserves M4A grid cleanly via display: contents */
+.workbench-shell.mode-2d .bench-viewport-bezel,
+.workbench-shell.mode-2d .camera-preset-group,
+.workbench-shell.mode-2d .viewport-expand-btn,
+.workbench-shell.mode-2d .expand-hud-strip,
+.workbench-shell.mode-2d .painting-view-controls {
+  display: none !important;
+}
+
+.workbench-shell.mode-2d .bench-column,
+.workbench-shell.mode-2d .bench-viewport-slot,
+.workbench-shell.mode-2d .analyzer-column {
+  display: contents;
+}
+
+.workbench-shell.mode-2d .apron-trays-row,
+.workbench-shell.mode-2d .apron-sliders-row {
+  display: contents;
+}
+
+.workbench-shell.mode-2d .bezel-window {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.workbench-shell.mode-2d .bezel-window::after {
+  display: none;
+}
+
+.workbench-shell.mode-2d .apron-sliders-row > .control-block:first-child .range-subrow {
+  display: none;
+}
+
+.workbench-shell.mode-2d .spectrum-stage {
+  height: 112px;
+}
+
+.workbench-shell.mode-2d .wafer-code {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workbench-shell.mode-2d .controls-panel {
+  gap: 3px;
+  padding: 4px 6px;
+  overflow: visible;
+}
+
+.workbench-shell.mode-2d .control-block {
+  padding: 3px 6px;
+}
+
+.workbench-shell.mode-2d .shelf-group {
+  gap: 2px;
+}
+
+.workbench-shell.mode-2d .wafer-btn {
+  padding: 3px 4px 3px 7px;
+}
+
+.workbench-shell.mode-2d .wafer-btn.insulator-wafer {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 7px;
+}
+
+.workbench-shell.mode-2d .wafer-btn.insulator-wafer .wafer-head {
+  width: auto;
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.workbench-shell.mode-2d .wafer-btn.insulator-wafer .wafer-eg,
+.workbench-shell.mode-2d .wafer-btn.insulator-wafer .wafer-formula {
+  white-space: nowrap;
+}
+
+.workbench-shell.mode-2d .slider-row {
+  gap: 2px;
+}
+
+.workbench-shell.mode-2d .precision-slider {
+  height: 13px;
+}
+
+.workbench-shell.mode-2d .vernier-ticks {
+  height: 13px;
+}
+
+.workbench-shell.mode-2d .hud-panel {
+  padding: 4px 6px;
+  gap: 3px;
+}
+
+.workbench-shell.mode-2d .hud-status {
+  padding: 4px 8px;
+}
+
+.workbench-shell.mode-2d .hud-key {
+  font-size: 9px;
+}
+
+.workbench-shell.mode-2d .hud-val {
+  font-size: 10px;
+}
+
+/* M6A.1: Extra vertical headroom in compact desktop height (1280x720 mode-2d)
+   so WHY? card fits cleanly below the HUD metrics even with multi-line indirect caveats. */
+@media (max-height: 755px) and (min-width: 981px) {
+  .workbench-shell.mode-2d .instrument-header {
+    padding: 3px 9px;
+  }
+
+  .workbench-shell.mode-2d .fallback-status-banner {
+    padding: 2px 10px;
+    font-size: 9.5px;
+  }
+
+  .workbench-shell.mode-2d .spectrum-panel {
+    padding: 4px 8px;
+    gap: 3px;
+  }
+
+  .workbench-shell.mode-2d .scanner-strip {
+    padding: 2px 6px;
+  }
+
+  .workbench-shell.mode-2d .spectrum-stage {
+    height: 104px;
+  }
+
+  .workbench-shell.mode-2d .controls-panel {
+    padding: 4px 6px;
+    gap: 2px;
+  }
+
+  .workbench-shell.mode-2d .wafer-btn {
+    padding: 2px 4px 2px 6px;
+  }
+
+  .workbench-shell.mode-2d .slider-header {
+    font-size: 10px;
+  }
+
+  .workbench-shell.mode-2d .slider-row {
+    gap: 1px;
+  }
+
+  .workbench-shell.mode-2d .precision-slider {
+    height: 12px;
+  }
+
+  .workbench-shell.mode-2d .vernier-ticks {
+    height: 12px;
+  }
+
+  .workbench-shell.mode-2d .hud-panel {
+    padding: 3px 6px;
+    gap: 2px;
+  }
+
+  .workbench-shell.mode-2d .hud-status {
+    padding: 3px 8px;
+  }
+}
+
+.workbench-shell.mode-2d .panel > .bezel-bolt,
+.workbench-shell.mode-2d .bezel-window > .bezel-bolt {
+  display: none;
+}
+
+/* ── MODE 3D: PHYSICAL OPTICAL WORKBENCH COMPOSITION ──────────────── */
+.workbench-shell.mode-3d {
+  max-width: 1840px;
+  background: radial-gradient(ellipse at 32% 28%, #10141c 0%, #07090d 72%);
+  padding: 6px 10px;
+  gap: 6px;
+}
+
+.workbench-shell.mode-3d .instrument-header {
+  background: linear-gradient(180deg, #1b2029 0%, #11151b 100%);
+  border: 1px solid #303948;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.65),
+    0 6px 18px rgba(0, 0, 0, 0.45);
+  padding: 5px 12px;
+}
+
+.workbench-shell.mode-3d .instrument-tag {
+  border-color: #7c6239;
+  color: #f0ca86;
+  background: #12151c;
+}
+
+/* Camera View Preset Strip */
+.camera-preset-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  background: #090b0f;
+  border: 1px solid #2e3746;
+  border-radius: 3px;
+}
+
+.camera-preset-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #96a4b8;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.camera-preset-btn:hover {
+  color: #eef3fa;
+  background: #171c24;
+}
+
+.camera-preset-btn.active {
+  background: linear-gradient(180deg, #272f3b 0%, #1a2029 100%);
+  border-color: #d6a14f;
+  color: #f7f9fc;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.camera-preset-btn:focus-visible {
+  outline: 2px solid #f3f6fa;
+  outline-offset: 1px;
+}
+
+.workbench-shell .audio-toggle-workbench {
+  padding: 4px 8px;
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  background: #10141b;
+  border-color: #303948;
+  border-radius: 3px;
+}
+
+/* Sheet View Action Strip & High-Res 2D Inspection Modal */
+.sheet-view-controls {
+  position: absolute;
+  right: 12px;
+  bottom: 38px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 6;
+}
+
+.sheet-view-controls.hidden {
+  display: none !important;
+}
+
+.sheet-action-btn {
+  padding: 5px 11px;
+  background: rgba(14, 18, 25, 0.92);
+  border: 1px solid #4d5b70;
+  border-radius: 3px;
+  color: #e2e9f2;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.1s ease;
+}
+
+.sheet-action-btn:hover {
+  border-color: #d6a14f;
+  background: #1a202b;
+}
+
+.sheet-action-btn.primary {
+  background: linear-gradient(180deg, #e5c07b 0%, #c8913f 100%);
+  border-color: #f3d49b;
+  color: #090b0f;
+  font-weight: 700;
+}
+
+.sheet-action-btn.primary:hover {
+  background: linear-gradient(180deg, #f3d28f 0%, #d9a04a 100%);
+}
+
+.sheet-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(5, 7, 10, 0.86);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.sheet-modal-overlay.hidden {
+  display: none !important;
+}
+
+.sheet-modal-card {
+  width: min(760px, 96vw);
+  max-height: 92vh;
+  background: #141922;
+  border: 1px solid #3f4b5e;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.88);
+}
+
+.sheet-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #10141b;
+  border-bottom: 1px solid #2b3443;
+}
+
+.sheet-modal-head h3 {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #edf2f8;
+}
+
+.sheet-modal-body {
+  padding: 12px;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  background: #0b0e13;
+}
+
+.sheet-modal-img {
+  width: min(100%, 540px);
+  height: auto;
+  border: 1px solid #384354;
+  border-radius: 2px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+}
+
+/* M5D-1: Expand Lab, Painting Inspect & HUD Controls */
+.viewport-top-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.viewport-expand-btn {
+  pointer-events: auto;
+  background: rgba(11, 14, 20, 0.88);
+  border: 1px solid #48566b;
+  border-radius: 2px;
+  padding: 3px 8px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #dce6f3;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.viewport-expand-btn:hover,
+.viewport-expand-btn[aria-pressed="true"] {
+  border-color: #d6a14f;
+  background: rgba(24, 29, 38, 0.94);
+  color: #f6e3be;
+}
+
+.viewport-expand-btn:focus-visible {
+  outline: 2px solid #f3f6fa;
+  outline-offset: 1px;
+}
+
+.painting-view-controls {
+  right: 12px;
+  bottom: 38px;
+}
+
+.painting-caption-tag {
+  padding: 4px 10px;
+  background: rgba(11, 14, 20, 0.9);
+  border: 1px solid #485468;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: #e6d1aa;
+  backdrop-filter: blur(6px);
+}
+
+.expand-hud-strip {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 10px;
+  z-index: 8;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  padding: 5px 10px;
+  background: rgba(10, 13, 18, 0.92);
+  border: 1px solid #4b5a70;
+  border-radius: 3px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72);
+}
+
+.expand-hud-strip.hidden {
+  display: none !important;
+}
+
+.expand-hud-hint {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: #c2cedd;
+  white-space: nowrap;
+}
+
+.expand-hud-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Fullscreen expanded 3D lab exploration mode */
+.workbench-shell.mode-3d.is-lab-expanded {
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  padding: 6px;
+  overflow: hidden;
+}
+
+.workbench-shell.mode-3d.is-lab-expanded .instrument-header,
+.workbench-shell.mode-3d.is-lab-expanded .controls-panel,
+.workbench-shell.mode-3d.is-lab-expanded .analyzer-column,
+.workbench-shell.mode-3d.is-lab-expanded .fallback-status-banner,
+.workbench-shell.mode-3d.is-lab-expanded .error-banner {
+  display: none !important;
+}
+
+.workbench-shell.mode-3d.is-lab-expanded .workbench-grid {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+}
+
+.workbench-shell.mode-3d.is-lab-expanded .bench-column {
+  height: 100%;
+  min-height: 0;
+}
+
+.workbench-shell.mode-3d.is-lab-expanded .bench-viewport-bezel {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+}
+
+.workbench-shell.mode-3d.is-lab-expanded .viewport-overlay-bottom {
+  left: 10px;
+  right: 10px;
+  bottom: 50px;
+  justify-content: center;
+}
+
+.workbench-shell.mode-3d.is-lab-expanded .scene-hover-prompt:not(.is-active) {
+  display: none;
+}
+
+@media (max-width: 1420px) and (min-width: 1280px) {
+  .workbench-shell.mode-3d .instrument-header {
+    padding: 4px 8px;
+    gap: 5px;
+  }
+
+  .workbench-shell.mode-3d .header-identity {
+    gap: 5px;
+  }
+
+  .workbench-shell.mode-3d .instrument-tag {
+    font-size: 8px;
+    padding: 2px 5px;
+  }
+
+  .workbench-shell.mode-3d .header-titles h1 {
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+
+  .workbench-shell.mode-3d .header-actions {
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+
+  .workbench-shell.mode-3d .camera-preset-group {
+    gap: 2px;
+  }
+
+  .workbench-shell.mode-3d .camera-preset-btn {
+    padding: 3px 4px;
+    font-size: 7.6px;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .workbench-shell.mode-3d .portal-return-btn,
+  .workbench-shell.mode-3d .audio-toggle-workbench,
+  .workbench-shell.mode-3d .drawer-toggle-btn {
+    padding: 3px 5px;
+    font-size: 8.2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .workbench-shell.mode-3d .status-badge {
+    font-size: 8.5px;
+    padding: 3px 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .workbench-shell.mode-3d .header-titles .subtitle {
+    display: none;
+  }
+}
+
+/* Main 2-Column Hardware Chassis */
+.workbench-shell.mode-3d .workbench-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.24fr) minmax(420px, 0.96fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 8px;
+  min-height: 0;
+  flex: 1;
+}
+
+.bench-column,
+.analyzer-column {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 0;
+}
+
+.bench-viewport-slot {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* 3D Bench Observation Viewport Bezel */
+.bench-viewport-bezel {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #1b2028 0%, #12161d 100%);
+  border: 1px solid #353f4f;
+  border-radius: 4px;
+  padding: 6px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 12px 30px rgba(0, 0, 0, 0.65);
+}
+
+.bench-viewport-inner {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #080a0e;
+  border: 1px solid #27303d;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.9);
+}
+
+#labSceneStage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lab-webgl-canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+}
+
+.viewport-overlay-top {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.viewport-bay-tag,
+.beam-path-badge,
+.scene-hover-prompt {
+  background: rgba(11, 14, 20, 0.82);
+  border: 1px solid #323c4b;
+  border-radius: 2px;
+  padding: 3px 8px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  color: #b7c3d4;
+  backdrop-filter: blur(6px);
+}
+
+.beam-path-badge {
+  color: #e6ecf4;
+}
+
+.beam-path-badge.is-absorbed {
+  border-color: #d6a14f;
+  color: #f6e3be;
+}
+
+.beam-path-badge.is-transmitted {
+  border-color: #6c98c9;
+  color: #dce9f8;
+}
+
+.viewport-overlay-bottom {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.scene-hover-prompt {
+  color: #9ba8ba;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.scene-hover-prompt.is-active {
+  border-color: #8b9bb0;
+  color: #f3f6fa;
+}
+
+/* Front Console Control Apron mounted directly below 3D Bench */
+.workbench-shell.mode-3d .controls-panel {
+  position: relative;
+  grid-column: auto;
+  grid-row: auto;
+  flex: 0 0 auto;
+  overflow: visible;
+  background: linear-gradient(180deg, #1b2028 0%, #12161d 100%);
+  border: 1px solid #353f4f;
+  border-radius: 4px;
+  padding: 8px 18px 8px;
+  gap: 5px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 26px rgba(0, 0, 0, 0.55);
+}
+
+.workbench-shell.mode-3d .controls-panel .panel-reticle {
+  display: none;
+}
+
+.workbench-shell.mode-3d .control-block {
+  background: #0c0f14;
+  border: 1px solid #28313e;
+  border-radius: 2px;
+  padding: 5px 8px;
+  gap: 5px;
+}
+
+.workbench-shell.mode-3d .apron-trays-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(104px, 0.2fr);
+  gap: 5px;
+  align-items: end;
+}
+
+.workbench-shell.mode-3d .insulator-shelf-group {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.workbench-shell.mode-3d .wafer-shelf {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+}
+
+.workbench-shell.mode-3d .insulator-shelf {
+  padding: 3px;
+}
+
+.workbench-shell.mode-3d .wafer-btn {
+  padding: 3px 3px 3px 5px;
+  gap: 1px;
+  line-height: 1.12;
+}
+
+.workbench-shell.mode-3d .wafer-head {
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.workbench-shell.mode-3d .wafer-formula {
+  font-size: 9.2px;
+}
+
+.workbench-shell.mode-3d .wafer-eg {
+  font-size: 7.4px;
+}
+
+.workbench-shell.mode-3d .scanner-progress-wrap {
+  min-width: 24px;
+  flex: 1 1 36px;
+}
+
+.workbench-shell.mode-3d .wafer-class {
+  font-size: 8.5px;
+  font-weight: 600;
+  color: #b7c3d4;
+}
+
+.workbench-shell.mode-3d .wafer-code {
+  display: block;
+  max-width: 100%;
+  font-size: 7.5px;
+  letter-spacing: 0.015em;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.workbench-shell.mode-3d .wafer-btn.active {
+  transform: translateY(-1px);
+  border-color: #d6a14f;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 1px rgba(214, 161, 79, 0.28);
+}
+
+.workbench-shell.mode-3d .wafer-btn.active::before {
+  background: #e2ad56;
+}
+
+.workbench-shell.mode-3d .wafer-btn.insulator-wafer {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 1px;
+}
+
+/* Floating specimen info card above console so 720px/768px never overflows */
+.workbench-shell.mode-3d .specimen-info-card {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: calc(100% + 6px);
+  z-index: 28;
+  background: #141922;
+  border: 1px solid #556377;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.85);
+}
+
+/* Side-by-side Band Gap & Wavelength Vernier sliders inside console apron */
+.workbench-shell.mode-3d .apron-sliders-row {
+  display: grid;
+  grid-template-columns: minmax(200px, 0.72fr) minmax(300px, 1.28fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.workbench-shell.mode-3d .apron-sliders-row .control-block {
+  height: 100%;
+  justify-content: space-between;
+}
+
+/* Single Horizontal Telemetry & Outcome Plinth in Console Apron */
+.workbench-shell.mode-3d .hud-panel {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  background: #0b0e13;
+  border: 1px solid #2b3442;
+}
+
+.workbench-shell.mode-3d .hud-status {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  padding: 4px 10px;
+}
+
+.workbench-shell.mode-3d .hud-status.state-allowed {
+  border-color: #d6a14f;
+  background: #1c1914;
+}
+
+.workbench-shell.mode-3d .hud-status.state-allowed .hud-status-dot {
+  background: #f0be6a;
+  box-shadow: 0 0 6px rgba(240, 190, 106, 0.55);
+}
+
+.workbench-shell.mode-3d .hud-status.state-allowed .hud-status-text {
+  color: #f8ebd2;
+}
+
+.workbench-shell.mode-3d .hud-metrics {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.workbench-shell.mode-3d .hud-metric {
+  min-width: 72px;
+  padding: 3px 6px;
+}
+
+/* ── RIGHT COLUMN: RECESSED ANALYZER BEZELS (EB-01 & OS-01) ────────── */
+.workbench-shell.mode-3d .band-panel,
+.workbench-shell.mode-3d .spectrum-panel {
+  position: relative;
+  grid-column: auto;
+  grid-row: auto;
+  background: linear-gradient(180deg, #1b2028 0%, #12161d 100%);
+  border: 1px solid #353f4f;
+  border-radius: 4px;
+  padding: 8px 18px 8px;
+  gap: 5px;
+  min-height: 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 12px 28px rgba(0, 0, 0, 0.58);
+}
+
+.workbench-shell.mode-3d .band-panel {
+  flex: 0.94 1 0;
+}
+
+.workbench-shell.mode-3d .spectrum-panel {
+  flex: 1.12 1 0;
+}
+
+.workbench-shell.mode-3d .panel-reticle {
+  display: none;
+}
+
+.workbench-shell.mode-3d .panel-header h2 {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: #e2e8f0;
+  padding-left: 4px;
+}
+
+.workbench-shell.mode-3d .panel-header,
+.workbench-shell.mode-3d .panel-footer-notes,
+.workbench-shell.mode-3d .spectrum-disclosures {
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.workbench-shell.mode-3d .band-type-badge {
+  margin-right: 4px;
+}
+
+.bezel-window {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 3px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #07090c 0%, #0d1117 100%);
+  border: 1px solid #313b4a;
+  box-shadow:
+    inset 0 6px 18px rgba(0, 0, 0, 0.92),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.bezel-window::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.035) 0%, transparent 28%, transparent 100%);
+  border-radius: 2px;
+}
+
+.workbench-shell.mode-3d .bezel-window > .canvas-stage {
+  flex: 1;
+  min-height: 0;
+  border: 1px solid #1d2430;
+}
+
+.workbench-shell.mode-3d .band-stage {
+  min-height: 132px;
+}
+
+.workbench-shell.mode-3d .spectrum-stage {
+  height: auto;
+  min-height: 126px;
+}
+
+.workbench-shell.mode-3d .spectrum-mode-btn {
+  font-size: 8.2px;
+  padding: 2px 5px;
+}
+
+.workbench-shell.mode-3d .spectrum-legend {
+  gap: 5px 8px;
+  font-size: 8.8px;
+}
+
+.workbench-shell.mode-3d .panel-footer-notes,
+.workbench-shell.mode-3d .spectrum-disclosures {
+  font-size: 9px;
+  color: #7d899a;
+}
+
+/* Compact desktop tuning for 1280x720 and 1366x768 */
+@media (max-height: 800px) and (min-width: 981px) {
+  .workbench-shell.mode-3d {
+    padding: 5px 8px;
+    gap: 5px;
+  }
+
+  .workbench-shell.mode-3d .instrument-header {
+    padding: 4px 10px;
+  }
+
+  .bench-column,
+  .analyzer-column {
+    gap: 5px;
+  }
+
+  .workbench-shell.mode-3d .workbench-grid {
+    gap: 6px;
+  }
+
+  .workbench-shell.mode-3d .controls-panel {
+    padding: 5px 12px;
+    gap: 4px;
+  }
+
+  .workbench-shell.mode-3d .band-panel,
+  .workbench-shell.mode-3d .spectrum-panel {
+    padding: 6px 12px;
+    gap: 4px;
+  }
+
+  .workbench-shell.mode-3d .hud-metric {
+    min-width: 74px;
+    padding: 2px 5px;
+  }
+
+  .workbench-shell.mode-3d .spectrum-stage {
+    min-height: 108px;
+  }
+}
+
+/* M5D-1: Clean 981px - 1279px narrow-desktop responsiveness without clipping */
+@media (max-width: 1279px) and (min-width: 981px) {
+  .workbench-shell.mode-3d {
+    height: auto;
+    min-height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .workbench-shell.mode-3d .instrument-header {
+    flex-wrap: wrap;
+    padding: 5px 10px;
+    gap: 6px 10px;
+  }
+
+  .workbench-shell.mode-3d .header-identity {
+    flex: 1 1 auto;
+    min-width: 240px;
+  }
+
+  .workbench-shell.mode-3d .header-titles .subtitle {
+    display: none;
+  }
+
+  .workbench-shell.mode-3d .header-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 4px 6px;
+  }
+
+  .workbench-shell.mode-3d .camera-preset-group {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .workbench-shell.mode-3d .camera-preset-btn {
+    padding: 3px 6px;
+    font-size: 8.5px;
+  }
+
+  .workbench-shell.mode-3d .workbench-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-rows: auto;
+    align-items: stretch;
+  }
+
+  .workbench-shell.mode-3d .bench-viewport-bezel {
+    min-height: 360px;
+  }
+
+  .workbench-shell.mode-3d .apron-trays-row {
+    grid-template-columns: minmax(0, 1fr) minmax(112px, 0.28fr);
+  }
+
+  .workbench-shell.mode-3d .wafer-shelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .workbench-shell.mode-3d .wafer-formula {
+    font-size: 9.8px;
+  }
+
+  .workbench-shell.mode-3d .wafer-eg {
+    font-size: 8px;
+  }
+
+  .workbench-shell.mode-3d .apron-sliders-row {
+    grid-template-columns: 1fr;
+  }
+
+  .workbench-shell.mode-3d .hud-panel {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .workbench-shell.mode-3d .hud-metrics {
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .workbench-shell.mode-3d .scanner-strip {
+    flex-wrap: wrap;
+    gap: 5px 8px;
+  }
+
+  .workbench-shell.mode-3d .band-stage {
+    min-height: 185px;
+  }
+
+  .workbench-shell.mode-3d .spectrum-stage {
+    min-height: 140px;
+  }
+}
+
+/* Narrow / stacked fallback (<= 980px, including 980x720) */
+@media (max-width: 980px) {
+  .workbench-shell.mode-3d {
+    height: auto;
+    min-height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .workbench-shell.mode-3d .instrument-header {
+    flex-wrap: wrap;
+    padding: 6px 10px;
+    gap: 6px 10px;
+  }
+
+  .workbench-shell.mode-3d .header-titles .subtitle {
+    display: none;
+  }
+
+  .workbench-shell.mode-3d .header-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 5px;
+  }
+
+  .workbench-shell.mode-3d .camera-preset-group {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .workbench-shell.mode-3d .camera-preset-btn {
+    padding: 3px 6px;
+    font-size: 8.5px;
+  }
+
+  .workbench-shell.mode-3d .workbench-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+  }
+
+  .bench-viewport-bezel {
+    height: 360px;
+  }
+
+  .workbench-shell.mode-3d .wafer-shelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .workbench-shell.mode-3d .apron-trays-row,
+  .workbench-shell.mode-3d .apron-sliders-row,
+  .workbench-shell.mode-3d .hud-panel {
+    grid-template-columns: 1fr;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .workbench-shell.mode-3d .hud-metrics {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}
