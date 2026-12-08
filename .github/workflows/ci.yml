@@ -1,0 +1,217 @@
+name: Cross-Platform CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python-matrix:
+    name: Python ${{ matrix.python-version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ["3.12", "3.13", "3.14", "3.15"]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run Python test suite
+        run: python -m unittest -v
+
+  javascript-tooling:
+    name: Node.js ${{ matrix.node-version }} Developer Tooling
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ["24", "26"]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Recursive syntax check for all JS/MJS files
+        run: |
+          find . -maxdepth 4 \( -path ./static/vendor -o -path ./local_private -o -path ./.git \) -prune -o \( -name "*.js" -o -name "*.mjs" \) -print0 | sort -z | while IFS= read -r -d '' f; do
+            echo "Checking $f"
+            node --check "$f"
+          done
+      - name: Run Node logic & presentation tests
+        run: node --test test_m6b_logic.mjs
+
+  integrity-and-fresh-checkout:
+    name: Integrity, Fresh Clone & ZIP Outside-CWD Check (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Verify assets, importmap, offline hygiene, and fresh-clone/ZIP outside-CWD execution
+        run: |
+          python - <<'PY'
+          import json, os, re, shutil, signal, socket, subprocess, sys, tempfile, time, urllib.request, zipfile
+          from pathlib import Path
+
+          root = Path(".").resolve()
+
+          # 1. Verify no tracked private files or secrets/local paths
+          tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          assert not any(f.startswith("local_private/") for f in tracked), "local_private must never be tracked!"
+
+          bad_patterns = [
+              ("machine_path", re.compile(r"(file://" + r"/Users/|/" + r"Users/(?!runner|Shared)[A-Za-z0-9._-]+/|C:\\\\" + r"Users\\\\)", re.I)),
+              ("secret", re.compile(r"(sk-[A-Za-z0-9]{16,}|AIza[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|BEGIN (?:RSA|OPENSSH|EC) PRIVATE KEY)")),
+          ]
+          for rel in tracked:
+              p = root / rel
+              if rel.startswith("static/vendor/") or p.suffix.lower() in (".png", ".jpg", ".ico", ".pdf"):
+                  continue
+              txt = p.read_text(encoding="utf-8", errors="ignore")
+              for kind, pat in bad_patterns:
+                  assert not pat.search(txt), f"{kind} hit in {rel}"
+
+          # 2. Verify static/index.html importmap, CSS links, script tags, and asset filenames (exact case)
+          html = (root / "static" / "index.html").read_text(encoding="utf-8")
+          static_dir = root / "static"
+          m = re.search(r'<script type="importmap">\s*(\{.*?\})\s*</script>', html, re.S)
+          assert m, "Missing importmap in static/index.html"
+          imap = json.loads(m.group(1))["imports"]
+          for k, v in imap.items():
+              target = static_dir / v.lstrip("/")
+              assert target.exists(), f"Missing importmap target: {v}"
+
+          for attr_pat in [r'<link[^>]+href="(/[^"]+)"', r'<script[^>]+src="(/[^"]+)"', r'<img[^>]+src="(/[^"]+)"']:
+              for ref in re.findall(attr_pat, html):
+                  target = static_dir / ref.lstrip("/")
+                  assert target.is_file(), f"Missing referenced static file: {ref}"
+
+          # Exact case check on key runtime files
+          for rel in [
+              "static/assets/xie_project_evaluation_sheet_a4.png",
+              "static/assets/solvay_1927.jpg",
+              "static/data/reference_spectra.json",
+              "static/vendor/three/LICENSE",
+              "static/vendor/ascii-magic-art/LICENSE",
+          ]:
+              parts = Path(rel).parts
+              cur = root
+              for part in parts:
+                  assert part in os.listdir(cur), f"Exact case mismatch or missing {rel} at {part}"
+                  cur = cur / part
+
+          # Zero external CDN links in static/
+          for p in static_dir.rglob("*"):
+              if p.is_file() and "vendor" not in p.parts and p.suffix in (".html", ".css", ".js"):
+                  txt = p.read_text(encoding="utf-8", errors="ignore")
+                  assert not re.search(r"https?://", txt), f"External runtime URL in {p}"
+
+          # 3. Test BOTH fresh git clone AND ZIP extraction outside repo CWD
+          def test_deployment(app_dir: Path, label: str):
+              outside = app_dir.parent
+              server_script = app_dir / "server.py"
+              proc = None
+              port = None
+              for attempt in range(5):
+                  with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                      s.bind(("127.0.0.1", 0))
+                      cand_port = s.getsockname()[1]
+                  proc = subprocess.Popen(
+                      [sys.executable, str(server_script), "--port", str(cand_port)],
+                      cwd=str(outside),
+                      stdout=subprocess.PIPE,
+                      stderr=subprocess.PIPE,
+                      text=True,
+                  )
+                  base = f"http://127.0.0.1:{cand_port}"
+                  ready = False
+                  for _ in range(50):
+                      if proc.poll() is not None:
+                          break
+                      try:
+                          with urllib.request.urlopen(f"{base}/api/health", timeout=0.4) as r:
+                              if r.status == 200:
+                                  ready = True
+                                  break
+                      except Exception:
+                          time.sleep(0.05)
+                  if ready:
+                      port = cand_port
+                      break
+                  proc.kill()
+                  proc.communicate()
+              assert port is not None, f"[{label}] Server failed to start after retries"
+
+              try:
+                  base = f"http://127.0.0.1:{port}"
+                  for route in [
+                      "/",
+                      "/api/health",
+                      "/api/materials",
+                      "/data/reference_spectra.json",
+                      "/app.js",
+                      "/presentation.js",
+                      "/assets/xie_project_evaluation_sheet_a4.png",
+                      "/assets/solvay_1927.jpg",
+                      "/vendor/three/three.module.js",
+                  ]:
+                      with urllib.request.urlopen(f"{base}{route}", timeout=3.0) as r:
+                          assert r.status == 200, f"[{label}] {route} -> {r.status}"
+                          assert len(r.read()) > 0
+                  req = urllib.request.Request(
+                      f"{base}/api/simulate",
+                      data=json.dumps({"material_id": "cds", "selected_wavelength_nm": 420}).encode(),
+                      headers={"Content-Type": "application/json"},
+                      method="POST",
+                  )
+                  with urllib.request.urlopen(req, timeout=3.0) as r:
+                      payload = json.loads(r.read().decode())
+                      assert payload["ok"] is True and payload["absorption_eligible"] is True
+              finally:
+                  if os.name == "nt":
+                      proc.terminate()
+                      proc.communicate(timeout=5)
+                  else:
+                      proc.send_signal(signal.SIGINT)
+                      out, err = proc.communicate(timeout=5)
+                      assert proc.returncode == 0, f"[{label}] SIGINT exit code {proc.returncode}: {err}"
+                  # Verify port release via SO_REUSEADDR bind
+                  with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s2:
+                      s2.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                      s2.bind(("127.0.0.1", port))
+              print(f"[{label}] PASSED outside-CWD verification on port {port}")
+
+          with tempfile.TemporaryDirectory() as tmp:
+              tpath = Path(tmp)
+              clone_dir = tpath / "git-clone"
+              subprocess.check_call(["git", "clone", str(root), str(clone_dir)])
+              test_deployment(clone_dir, "fresh-git-clone")
+
+              zip_path = tpath / "release.zip"
+              subprocess.check_call(["git", "archive", "--format=zip", "--output", str(zip_path), "HEAD"])
+              zip_dir = tpath / "zip-extract"
+              zip_dir.mkdir()
+              with zipfile.ZipFile(zip_path) as zf:
+                  zf.extractall(zip_dir)
+              test_deployment(zip_dir, "zip-archive-extract")
+          PY
