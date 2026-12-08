@@ -68,6 +68,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Verify assets, importmap, offline hygiene, and fresh-clone/ZIP outside-CWD execution
+        shell: bash
         run: |
           python - <<'PY'
           import json, os, re, shutil, signal, socket, subprocess, sys, tempfile, time, urllib.request, zipfile
